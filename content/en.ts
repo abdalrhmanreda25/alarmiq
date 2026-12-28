@@ -108,6 +108,7 @@ export const en: Content = {
               "**Maps and places:** Trip Alarm loads map tiles from OpenStreetMap. Place searches, the points you pick and, to look up place names or nearby results, your location are sent to OpenStreetMap's Nominatim service. The Fajr alarm uses the same service to show the name of your area.",
               "**Push notifications and app settings:** Google Firebase gives your app installation an identifier and a notification token, so we can send notifications and check for app updates.",
               "**Crash reports:** when something goes wrong, Sentry receives the error, the app version and technical details about the device. We have turned off the setting that adds personal details to these reports.",
+              "**Messages to support, only if you write to us from the app:** your messages, our replies, the app's language and version, whether you use Android or iOS, and your notification token are stored with Google Firebase in the European Union. They pass through Vercel, which hosts our website, and replies are also sent to you as notifications. We use them only to answer you, and keep them until you delete the conversation in the app or ask us to.",
               "**Ad measurement, only if you turn it on:** see the next section.",
             ],
           ],
@@ -289,6 +290,7 @@ export const en: Content = {
             [
               "**One alarm:** open the alarm in the app and delete it.",
               "**Wake-up history:** open Sleep insights in the app and choose **Clear data**.",
+              "**Messages to support:** in the app's Settings, open **Contact us** and choose **Delete conversation**. This also deletes our copy. Do it before you remove the app.",
               "**Everything, on Android:** open the phone's Settings, then Apps, Alarmiq, Storage, and tap **Clear storage** (some phones say **Clear data**). Uninstalling the app also removes it.",
               "**Everything, on iOS:** touch and hold the Alarmiq icon, then choose Remove App and Delete App.",
             ],
@@ -307,7 +309,7 @@ export const en: Content = {
           id: "request",
           title: "Ask us to delete data",
           blocks: [
-            "To request deletion of data held by the services Alarmiq uses, such as crash reports, email {email} with the subject “Delete my data”. Tell us whether you use Android or iOS, your device model and roughly when you used the app. Because Alarmiq has no accounts, we may not be able to tell which records are yours without these details.",
+            "To request deletion of data held by the services Alarmiq uses, such as crash reports or support messages, email {email} with the subject “Delete my data”. Tell us whether you use Android or iOS, your device model and roughly when you used the app. Because Alarmiq has no accounts, we may not be able to tell which records are yours without these details.",
             "The [privacy policy](/privacy) explains what is collected and why.",
           ],
         },
@@ -361,7 +363,7 @@ export const en: Content = {
           id: "contact",
           title: "Still stuck?",
           blocks: [
-            "Write to {email}. Tell us your phone model, its Android or iOS version, and what you expected to happen.",
+            "In the latest version of the app, open Settings and tap **Contact us**. Our reply arrives in the app. You can also write to {email}. Tell us your phone model, its Android or iOS version, and what you expected to happen.",
           ],
         },
       ],

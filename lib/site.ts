@@ -4,7 +4,7 @@
 export const site = {
   name: "Alarmiq",
   /** Shown in the policy, the terms, the deletion page and support. */
-  contactEmail: "support@alarmiq.app",
+  contactEmail: "abdalrhamanreda4@gmail.com",
   /** Copyright holder shown in the footer. */
   owner: "Abdalrhman Reda",
   playUrl: "https://play.google.com/store/apps/details?id=com.alarmiq.app",

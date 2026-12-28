@@ -108,6 +108,7 @@ export const fr: Content = {
               "**Cartes et lieux :** l’alarme de trajet charge les cartes depuis OpenStreetMap. Vos recherches de lieux, les points choisis et, pour trouver le nom d’un lieu ou des résultats proches, votre position sont envoyés au service Nominatim d’OpenStreetMap. L’alarme de Fajr utilise le même service pour afficher le nom de votre zone.",
               "**Notifications et réglages de l’app :** Google Firebase attribue à votre installation un identifiant et un jeton de notification, pour envoyer des notifications et vérifier les mises à jour.",
               "**Rapports de plantage :** en cas de problème, Sentry reçoit l’erreur, la version de l’app et des détails techniques sur l’appareil. Nous avons désactivé le réglage qui ajoute des données personnelles à ces rapports.",
+              "**Messages à l’assistance, seulement si vous nous écrivez depuis l’app :** vos messages, nos réponses, la langue et la version de l’app, le système utilisé (Android ou iOS) et votre jeton de notification sont enregistrés chez Google Firebase, dans l’Union européenne. Ils passent par Vercel, qui héberge notre site, et les réponses vous sont aussi envoyées en notification. Nous les utilisons uniquement pour vous répondre et les conservons jusqu’à ce que vous supprimiez la conversation dans l’app ou nous le demandiez.",
               "**Mesure publicitaire, seulement si vous l’activez :** voir la section suivante.",
             ],
           ],
@@ -289,6 +290,7 @@ export const fr: Content = {
             [
               "**Une alarme :** ouvrez l’alarme dans l’app et supprimez-la.",
               "**Historique de réveil :** ouvrez Statistiques de sommeil dans l’app et choisissez **Effacer les données**.",
+              "**Messages à l’assistance :** dans les paramètres de l’app, ouvrez **Nous contacter** et choisissez **Supprimer la conversation**. Notre copie est aussi supprimée. Faites-le avant de supprimer l’app.",
               "**Tout, sur Android :** ouvrez les paramètres du téléphone, puis Applications, Alarmiq, Stockage, et appuyez sur **Vider l’espace de stockage** (ou **Effacer les données** sur certains téléphones). Désinstaller l’app les supprime aussi.",
               "**Tout, sur iOS :** touchez l’icône Alarmiq de façon prolongée, puis choisissez Supprimer l’app.",
             ],
@@ -307,7 +309,7 @@ export const fr: Content = {
           id: "request",
           title: "Nous demander de supprimer des données",
           blocks: [
-            "Pour demander la suppression de données détenues par les services utilisés par Alarmiq, comme les rapports de plantage, écrivez à {email} avec l’objet « Supprimer mes données ». Indiquez si vous utilisez Android ou iOS, le modèle de votre appareil et la période approximative d’utilisation. Comme Alarmiq n’a pas de comptes, nous ne pourrons peut-être pas identifier vos données sans ces détails.",
+            "Pour demander la suppression de données détenues par les services utilisés par Alarmiq, comme les rapports de plantage ou les messages à l’assistance, écrivez à {email} avec l’objet « Supprimer mes données ». Indiquez si vous utilisez Android ou iOS, le modèle de votre appareil et la période approximative d’utilisation. Comme Alarmiq n’a pas de comptes, nous ne pourrons peut-être pas identifier vos données sans ces détails.",
             "La [politique de confidentialité](/privacy) explique ce qui est collecté et pourquoi.",
           ],
         },
@@ -361,7 +363,7 @@ export const fr: Content = {
           id: "contact",
           title: "Toujours bloqué ?",
           blocks: [
-            "Écrivez à {email}. Indiquez le modèle de votre téléphone, sa version d’Android ou d’iOS et ce que vous attendiez.",
+            "Dans la dernière version de l’app, ouvrez les paramètres et touchez **Nous contacter**. Notre réponse arrive dans l’app. Vous pouvez aussi écrire à {email}. Indiquez le modèle de votre téléphone, sa version d’Android ou d’iOS et ce que vous attendiez.",
           ],
         },
       ],
