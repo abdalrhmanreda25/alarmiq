@@ -57,7 +57,7 @@ export const fr: Content = {
         voice: { title: "Assistant vocal", body: "Dites « toutes les 10 minutes de 7 h à 8 h » et vérifiez les alarmes avant de les enregistrer." },
         bedtime: { title: "Heure du coucher", body: "Donnez votre heure de réveil : l’app propose quand dormir, par cycles de 90 minutes." },
         clock: { title: "Horloge mondiale", body: "Vos villes côte à côte, avec le décalage horaire depuis chez vous." },
-        stopwatch: { title: "Chronomètre et minuteurs", body: "Tours, comptes à rebours, intervalles d’exercice et un arbre qui pousse quand vous restez concentré." },
+        stopwatch: { title: "Chronomètre et minuteurs", body: "Tours, comptes à rebours et un arbre qui pousse quand vous restez concentré." },
         game: { title: "Chronomètre de jeu", body: "Une pendule d’échecs à deux, ou des tours pour toute une table." },
       },
     },
@@ -90,9 +90,10 @@ export const fr: Content = {
           blocks: [
             "L’app enregistre ces informations localement. Nous ne les recevons pas.",
             [
-              "**Alarmes :** heures, noms, jours de répétition et réglages, y compris les alarmes de Fajr et de trajet.",
+              "**Alarmes :** heures, noms, jours de répétition et réglages, y compris les alarmes de Fajr, de souhour et de trajet.",
               "**Historique de réveil :** alarmes manquées et données à l’origine des statistiques de sommeil.",
-              "**Vos fichiers :** le son, les images ou les vidéos choisis pour une alarme.",
+              "**Vos fichiers :** le son, les images ou les vidéos choisis pour une alarme, et les voix que vous enregistrez pour vous réveiller.",
+              "**Code-barres :** le code choisi pour arrêter une alarme, si vous utilisez ce défi.",
               "**Préférences :** villes de l’horloge mondiale, minuteurs, lieux de trajet récents, thème et langue.",
             ],
             "Si la sauvegarde de votre téléphone est activée (Google ou iCloud), elle peut inclure ces données dans votre compte Google ou Apple.",
@@ -105,7 +106,7 @@ export const fr: Content = {
             "Certaines fonctions ont besoin d’Internet. Tout service auquel votre téléphone se connecte reçoit aussi votre adresse IP.",
             [
               "**Assistant vocal :** quand vous lui parlez, l’enregistrement est envoyé à Google Gemini pour être compris. L’app supprime ensuite sa propre copie.",
-              "**Cartes et lieux :** l’alarme de trajet charge les cartes depuis OpenStreetMap. Vos recherches de lieux, les points choisis et, pour trouver le nom d’un lieu ou des résultats proches, votre position sont envoyés au service Nominatim d’OpenStreetMap. L’alarme de Fajr utilise le même service pour afficher le nom de votre zone.",
+              "**Cartes et lieux :** l’alarme de trajet charge les cartes depuis OpenStreetMap. Vos recherches de lieux, les points choisis et, pour trouver le nom d’un lieu ou des résultats proches, votre position sont envoyés au service Nominatim d’OpenStreetMap. Les alarmes de Fajr et de souhour utilisent le même service pour afficher le nom de votre zone.",
               "**Notifications et réglages de l’app :** Google Firebase attribue à votre installation un identifiant et un jeton de notification, pour envoyer des notifications et vérifier les mises à jour.",
               "**Rapports de plantage :** en cas de problème, Sentry reçoit l’erreur, la version de l’app et des détails techniques sur l’appareil. Nous avons désactivé le réglage qui ajoute des données personnelles à ces rapports.",
               "**Messages à l’assistance, seulement si vous nous écrivez depuis l’app :** vos messages, nos réponses, la langue et la version de l’app, le système utilisé (Android ou iOS) et votre jeton de notification sont enregistrés chez Google Firebase, dans l’Union européenne. Ils passent par Vercel, qui héberge notre site, et les réponses vous sont aussi envoyées en notification. Nous les utilisons uniquement pour vous répondre et les conservons jusqu’à ce que vous supprimiez la conversation dans l’app ou nous le demandiez.",
@@ -148,8 +149,10 @@ export const fr: Content = {
             [
               "**Notifications et alarmes exactes :** pour sonner et afficher les alarmes aux heures choisies.",
               "**Audio, stockage et photos :** seulement si vous choisissez votre propre sonnerie ou fond d’alarme.",
-              "**Position :** seulement pour l’alarme de trajet, y compris en arrière-plan pendant un trajet actif afin de sonner à l’arrivée, et pour les heures du Fajr.",
-              "**Micro :** seulement pendant que vous parlez à l’assistant vocal.",
+              "**Position :** seulement pour l’alarme de trajet, y compris en arrière-plan pendant un trajet actif afin de sonner à l’arrivée, et pour les heures du Fajr et du souhour.",
+              "**Micro :** seulement pendant que vous parlez à l’assistant vocal ou que vous enregistrez une voix de réveil. Ces enregistrements restent sur votre téléphone.",
+              "**Appareil photo :** seulement pendant que vous scannez le code-barres qui arrête une alarme. L’image est lue sur votre téléphone et n’est ni enregistrée ni envoyée.",
+              "**Mouvement :** seulement pendant le défi Secousse, pour compter vos secousses. Il est lu sur votre téléphone et n’est ni enregistré ni envoyé.",
               "**Suivi, sur iOS :** seulement si vous activez le partage avec Meta.",
             ],
           ],

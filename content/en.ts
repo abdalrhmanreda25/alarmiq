@@ -57,7 +57,7 @@ export const en: Content = {
         voice: { title: "Voice assistant", body: "Say “every 10 minutes from 7 to 8” and check the alarms before they are saved." },
         bedtime: { title: "Bedtime calculator", body: "Give it your wake-up time and it suggests when to sleep, in 90-minute cycles." },
         clock: { title: "World clock", body: "Your cities side by side, with the hour difference from where you are." },
-        stopwatch: { title: "Stopwatch and timers", body: "Laps, countdowns, exercise intervals and a tree that grows while you focus." },
+        stopwatch: { title: "Stopwatch and timers", body: "Laps, countdowns and a tree that grows while you focus." },
         game: { title: "Game timer", body: "A chess clock for two, or turns for a whole table." },
       },
     },
@@ -90,9 +90,10 @@ export const en: Content = {
           blocks: [
             "The app stores this information locally. We do not receive it.",
             [
-              "**Alarms:** times, names, repeat days and settings, including Fajr and trip alarms.",
+              "**Alarms:** times, names, repeat days and settings, including Fajr, suhoor and trip alarms.",
               "**Wake-up history:** missed alarms and the records behind Sleep Insights.",
-              "**Your files:** the audio, images or videos you pick for an alarm.",
+              "**Your files:** the audio, images or videos you pick for an alarm, and the voices you record to wake up to.",
+              "**Barcode:** the code you pick to stop an alarm, if you use that challenge.",
               "**Preferences:** world clock cities, timers, recent trip places, theme and language.",
             ],
             "If your phone's own backup is on (Google or iCloud), it may include this data under your Google or Apple account.",
@@ -105,7 +106,7 @@ export const en: Content = {
             "Some features need the internet. Any service your phone connects to also receives your IP address.",
             [
               "**Voice assistant:** when you speak to it, the recording is sent to Google Gemini to be understood. The app deletes its own copy of the recording afterwards.",
-              "**Maps and places:** Trip Alarm loads map tiles from OpenStreetMap. Place searches, the points you pick and, to look up place names or nearby results, your location are sent to OpenStreetMap's Nominatim service. The Fajr alarm uses the same service to show the name of your area.",
+              "**Maps and places:** Trip Alarm loads map tiles from OpenStreetMap. Place searches, the points you pick and, to look up place names or nearby results, your location are sent to OpenStreetMap's Nominatim service. The Fajr and suhoor alarms use the same service to show the name of your area.",
               "**Push notifications and app settings:** Google Firebase gives your app installation an identifier and a notification token, so we can send notifications and check for app updates.",
               "**Crash reports:** when something goes wrong, Sentry receives the error, the app version and technical details about the device. We have turned off the setting that adds personal details to these reports.",
               "**Messages to support, only if you write to us from the app:** your messages, our replies, the app's language and version, whether you use Android or iOS, and your notification token are stored with Google Firebase in the European Union. They pass through Vercel, which hosts our website, and replies are also sent to you as notifications. We use them only to answer you, and keep them until you delete the conversation in the app or ask us to.",
@@ -148,8 +149,10 @@ export const en: Content = {
             [
               "**Notifications and exact alarms:** to ring and show alarms at the times you set.",
               "**Audio, storage and photos:** only if you choose your own ringtone or alarm background.",
-              "**Location:** only for Trip Alarm, including in the background while a trip is active so it can ring on arrival, and for Fajr times.",
-              "**Microphone:** only while you talk to the voice assistant.",
+              "**Location:** only for Trip Alarm, including in the background while a trip is active so it can ring on arrival, and for Fajr and suhoor times.",
+              "**Microphone:** only while you talk to the voice assistant or record a voice to wake up to. Those recordings stay on your phone.",
+              "**Camera:** only while you scan the barcode that stops an alarm. The picture is read on your phone and is not saved or sent.",
+              "**Motion:** only during the shake challenge, to count your shakes. It is read on your phone and is not saved or sent.",
               "**Tracking, on iOS:** only if you turn on sharing with Meta.",
             ],
           ],
