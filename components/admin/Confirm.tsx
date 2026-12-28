@@ -13,9 +13,12 @@ export function Confirm({ title, children, action, onYes, onNo }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
     dialog.current?.showModal();
     // It would focus the first button, the one that does the damage.
     back.current?.focus();
+    // Taken out of the page rather than closed, so focus has to be sent back.
+    return () => opener?.focus();
   }, []);
 
   return (
