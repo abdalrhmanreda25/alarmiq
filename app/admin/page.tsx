@@ -1,7 +1,7 @@
-import { Inbox } from "../../components/Inbox";
+import { Admin } from "../../components/admin/Admin";
 
-// Holds nothing private: the messages come from /api/admin, which checks who
+// Holds nothing private: everything comes from /api/admin, which checks who
 // is asking.
 export default function AdminPage() {
-  return <Inbox />;
+  return <Admin />;
 }

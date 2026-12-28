@@ -1,30 +1,13 @@
 "use client";
 
-import { getApps, initializeApp } from "firebase/app";
-import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
+import type { User } from "firebase/auth";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { firebaseConfig } from "../lib/firebase-config";
-import { basePath } from "../lib/site";
-import { MAX_TEXT, type Conversation, type Delivery, type Message } from "../lib/support-types";
+import { MAX_TEXT, type Conversation, type Delivery, type Message } from "../../lib/support-types";
+import { ApiError, api } from "./client";
+import { Confirm } from "./Confirm";
+import { Icon } from "./icons";
 
 const POLL_MS = 20_000;
-
-const auth = () => getAuth(getApps()[0] ?? initializeApp(firebaseConfig));
-
-class ApiError extends Error {
-  constructor(readonly status: number) {
-    super(`HTTP ${status}`);
-  }
-}
-
-async function api<T>(user: User, path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${basePath}/api/admin/conversations/${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${await user.getIdToken()}` },
-  });
-  if (!response.ok) throw new ApiError(response.status);
-  return response.json();
-}
 
 const time = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
 const dateTime = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -42,50 +25,27 @@ const deliveryText: Record<Delivery, string> = {
   failed: "الرد اتحفظ، بس الإشعار ما اتبعتش. هيشوفه لما يفتح شاشة الدعم.",
 };
 
-/** The support inbox: sign in, then read and answer conversations. */
-export function Inbox() {
-  const [user, setUser] = useState<User | null | undefined>(undefined);
-  const [problem, setProblem] = useState("");
-
-  useEffect(() => onAuthStateChanged(auth(), setUser), []);
-
-  async function signIn() {
-    setProblem("");
-    try {
-      await signInWithPopup(auth(), new GoogleAuthProvider().setCustomParameters({ prompt: "select_account" }));
-    } catch (error) {
-      const code = (error as { code?: string }).code;
-      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
-      setProblem(
-        code === "auth/popup-blocked"
-          ? "المتصفح منع نافذة الدخول. اسمح بالنوافذ المنبثقة وجرّب تاني."
-          : `الدخول ما نجحش (${code ?? "خطأ غير معروف"}). جرّب تاني.`,
-      );
-    }
-  }
-
-  if (user === undefined) return <main className="gate" aria-busy="true" />;
-  if (user) return <Conversations key={user.uid} user={user} />;
-  return (
-    <main className="gate">
-      <h1>رسائل الدعم</h1>
-      <p>ادخل بحساب Google الخاص بإدارة Alarmiq.</p>
-      <button type="button" className="primary" onClick={signIn}>الدخول بحساب Google</button>
-      {problem && <p role="alert">{problem}</p>}
-    </main>
-  );
+function newMessages(count: number): string {
+  if (count === 0) return "مفيش رسائل جديدة";
+  if (count === 1) return "رسالة جديدة واحدة";
+  if (count === 2) return "رسالتين جداد";
+  return count <= 10 ? `${count} رسائل جديدة` : `${count} رسالة جديدة`;
 }
 
-function Conversations({ user }: { user: User }) {
+/** Support messages: the list, and the open conversation beside it. */
+export function Messages({ user, onUnread, onRefused }: {
+  user: User;
+  onUnread: (count: number) => void;
+  onRefused: () => void;
+}) {
   const [list, setList] = useState<Conversation[] | null>(null);
-  const [refused, setRefused] = useState(false);
   const [offline, setOffline] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const newest = useRef(0);
 
   const refresh = useCallback(async () => {
     try {
-      const { conversations } = await api<{ conversations: Conversation[] }>(user, `?since=${newest.current}`);
+      const { conversations } = await api<{ conversations: Conversation[] }>(user, `conversations/?since=${newest.current}`);
       newest.current = Math.max(newest.current, ...conversations.map((c) => c.updatedAt));
       setList((old) => {
         const changed = new Set(conversations.map((c) => c.id));
@@ -93,13 +53,12 @@ function Conversations({ user }: { user: User }) {
       });
       setOffline(false);
     } catch (error) {
-      if (error instanceof ApiError && error.status === 403) setRefused(true);
+      if (error instanceof ApiError && error.status === 403) onRefused();
       else setOffline(true);
     }
-  }, [user]);
+  }, [user, onRefused]);
 
   useEffect(() => {
-    if (refused) return;
     const check = () => {
       if (!document.hidden) void refresh();
     };
@@ -110,12 +69,10 @@ function Conversations({ user }: { user: User }) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [refresh, refused]);
+  }, [refresh]);
 
   const unread = list?.filter((c) => c.unread).length ?? 0;
-  useEffect(() => {
-    document.title = `${unread ? `(${unread}) ` : ""}رسائل الدعم | Alarmiq`;
-  }, [unread]);
+  useEffect(() => onUnread(unread), [unread, onUnread]);
 
   const patch = useCallback((id: string, change: Partial<Conversation>) => {
     setList((old) => old && old.map((c) => (c.id === id ? { ...c, ...change } : c)));
@@ -125,23 +82,13 @@ function Conversations({ user }: { user: User }) {
     setOpenId(null);
   }, []);
 
-  if (refused) {
-    return (
-      <main className="gate">
-        <h1>الحساب ده مش مسموح له</h1>
-        <p>إنت داخل بـ <bdi>{user.email}</bdi>. ادخل بحساب إدارة Alarmiq.</p>
-        <button type="button" className="primary" onClick={() => signOut(auth())}>الدخول بحساب تاني</button>
-      </main>
-    );
-  }
-
   const open = list?.find((c) => c.id === openId);
   return (
     <div className={`inbox ${open ? "has-open" : ""}`}>
       <aside>
         <header>
-          <h1>رسائل الدعم</h1>
-          <button type="button" className="quiet" onClick={() => signOut(auth())}>خروج</button>
+          <h1>الرسائل</h1>
+          {list && <p>{newMessages(unread)}</p>}
         </header>
         {offline && <p className="notice" role="status">تعذّر تحديث الرسائل. هنجرّب تاني تلقائيًا.</p>}
         {list === null && !offline && <p className="notice">جارٍ التحميل…</p>}
@@ -182,6 +129,7 @@ function Thread({ user, conversation, onChange, onRemove, onBack }: {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState("");
+  const [asking, setAsking] = useState(false);
   // Kept until the reply goes through, so trying again cannot send it twice.
   const pending = useRef<{ id: string; text: string } | null>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -189,7 +137,7 @@ function Thread({ user, conversation, onChange, onRemove, onBack }: {
   // Runs again whenever the list reports something newer in this conversation.
   useEffect(() => {
     let current = true;
-    api<{ messages: Message[] }>(user, `${id}/`)
+    api<{ messages: Message[] }>(user, `conversations/${id}/`)
       .then(({ messages }) => {
         if (!current) return;
         setMessages(messages);
@@ -221,7 +169,7 @@ function Thread({ user, conversation, onChange, onRemove, onBack }: {
     setSending(true);
     setStatus("");
     try {
-      const { message, delivery } = await api<{ message: Message; delivery: Delivery }>(user, `${id}/`, {
+      const { message, delivery } = await api<{ message: Message; delivery: Delivery }>(user, `conversations/${id}/`, {
         method: "POST",
         body: JSON.stringify(pending.current),
       });
@@ -246,9 +194,9 @@ function Thread({ user, conversation, onChange, onRemove, onBack }: {
   }
 
   async function removeForGood() {
-    if (!confirm("تمسح المحادثة دي نهائيًا؟ هتتمسح من عند المستخدم كمان.")) return;
+    setAsking(false);
     try {
-      await api(user, `${id}/`, { method: "DELETE" });
+      await api(user, `conversations/${id}/`, { method: "DELETE" });
       onRemove(id);
     } catch {
       setStatus("المحادثة ما اتمسحتش. جرّب تاني.");
@@ -258,10 +206,12 @@ function Thread({ user, conversation, onChange, onRemove, onBack }: {
   return (
     <main className="thread">
       <header>
-        <button type="button" className="quiet back" onClick={onBack}>كل الرسائل</button>
-        <h2>{phone(conversation)} <bdi>{id.slice(0, 4)}</bdi></h2>
-        <p>{about(conversation)}</p>
-        <button type="button" className="quiet danger" onClick={removeForGood}>مسح</button>
+        <button type="button" className="round back" aria-label="كل الرسائل" onClick={onBack}><Icon name="back" /></button>
+        <div>
+          <h2>{phone(conversation)} <bdi>{id.slice(0, 4)}</bdi></h2>
+          <p>{about(conversation)}</p>
+        </div>
+        <button type="button" className="round danger" aria-label="مسح المحادثة" onClick={() => setAsking(true)}><Icon name="trash" /></button>
       </header>
       <div className="messages">
         {messages === null && !status && <p className="notice">جارٍ التحميل…</p>}
@@ -282,6 +232,11 @@ function Thread({ user, conversation, onChange, onRemove, onBack }: {
         <button type="submit" className="primary" disabled={sending || !text.trim()}>{sending ? "جارٍ الإرسال…" : "إرسال الرد"}</button>
         <p role="status">{status}</p>
       </form>
+      {asking && (
+        <Confirm title="تمسح المحادثة دي؟" action="امسحها نهائيًا" onYes={removeForGood} onNo={() => setAsking(false)}>
+          <p>هتتمسح من هنا ومن عند المستخدم كمان، ومش هترجع.</p>
+        </Confirm>
+      )}
     </main>
   );
 }

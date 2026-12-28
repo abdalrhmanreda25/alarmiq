@@ -25,7 +25,7 @@ export async function answer(work: () => Promise<unknown>): Promise<Response> {
       return Response.json({ error: error.code }, { status: error.status, headers });
     }
     // Message text never reaches this log: only what went wrong.
-    console.error("Support API failed:", error instanceof Error ? error.message : error);
+    console.error("API failed:", error instanceof Error ? error.message : error);
     return Response.json({ error: "server" }, { status: 500, headers });
   }
 }

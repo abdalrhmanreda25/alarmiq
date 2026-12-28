@@ -3,7 +3,7 @@ import { fontClasses } from "../../lib/fonts";
 import "./admin.css";
 
 export const metadata: Metadata = {
-  title: "رسائل الدعم | Alarmiq",
+  title: "إدارة Alarmiq",
   robots: { index: false, follow: false },
 };
 
