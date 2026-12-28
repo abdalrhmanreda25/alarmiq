@@ -34,9 +34,9 @@ export function bearer(request: Request): string {
   return request.headers.get("authorization")?.match(/^Bearer (\S+)$/)?.[1] ?? "";
 }
 
-export async function readJson(request: Request): Promise<Record<string, unknown>> {
+export async function readJson(request: Request, limit = 16_000): Promise<Record<string, unknown>> {
   const raw = await request.text();
-  if (raw.length > 16_000) throw new Refused(413, "too-large");
+  if (raw.length > limit) throw new Refused(413, "too-large");
   try {
     const body: unknown = JSON.parse(raw);
     if (body && typeof body === "object" && !Array.isArray(body)) return body as Record<string, unknown>;

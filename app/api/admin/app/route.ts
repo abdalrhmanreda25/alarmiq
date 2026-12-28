@@ -2,7 +2,9 @@ import {
   publishBanner,
   readAppControl,
   removeBanner,
+  restore,
   saveAssistant,
+  saveSuhoor,
   saveUpdate,
 } from "../../../../lib/server/app-control";
 import { Refused, answer, readJson, requireAdmin } from "../../../../lib/server/http";
@@ -25,6 +27,11 @@ export const POST = (request: Request) =>
         break;
       case "banner":
         return { banner: await publishBanner(body) };
+      case "suhoor":
+        return { suhoor: await saveSuhoor(body) };
+      case "restore":
+        await restore(body);
+        break;
       case "remove-banner":
         await removeBanner();
         break;

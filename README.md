@@ -2,8 +2,9 @@
 
 The public site for the Alarmiq app: a home page, privacy policy, terms, data
 deletion and support, each in English (`/`), Arabic (`/ar/`) and French (`/fr/`).
-It also holds the control panel at `/admin/`: support messages from the app and
-their replies, the banner shown in the app, and optional or required updates.
+It also holds the control panel at `/admin/`: an overview, support messages and
+saved replies, notifications to everyone, the banner shown in the app, optional
+or required updates, and the history of changes with a way back.
 
 ```sh
 npm install
@@ -32,14 +33,24 @@ Settings, Authorized domains, or Google sign-in is refused.
 
 ## Controlling the app
 
-The banner, the update settings and the voice assistant switch are Firebase
-Remote Config values, which the app reads by itself. The panel changes only its
+The banner, the update settings, the voice assistant switch and the suhoor alarm
+are Firebase Remote Config values, which the app reads by itself. The panel changes only its
 own values and never touches the others. A publish reaches every phone, and
 Remote Config has no emulator, so a local run against the Firestore emulator
 also needs `FIREBASE_REMOTE_CONFIG_URL_BASE` to point at a stand-in.
 
 An update above the version on the store is refused, because nobody could
-install it.
+install it. Going back to an earlier state from the history goes through the
+same check, and restores only the panel's own values.
+
+The suhoor page says when the app shows that alarm's card and which day Ramadan
+starts. The day is kept as a date, so it stops counting once that Ramadan is
+over. The app and `lib/ramadan.ts` each know the Umm al-Qura calendar.
+
+Notifications to everyone go to Firebase Cloud Messaging topics named
+`news-<android|ios>-<ar|en|fr>`. Each install follows one of them, starting with
+the first release after Android 1.0.4 and iOS 1.0.7. A local run uses a
+credential Google refuses, so it cannot notify anyone.
 
 ## Where things are
 
@@ -47,7 +58,8 @@ install it.
 - `content/en.ts`, `ar.ts`, `fr.ts`: every word on the site, including the policy and terms
 - `lib/screens.ts` and `images/`: app screenshots (French uses the English ones)
 - `lib/server/support.ts`: how support messages are stored, limited and answered
-- `lib/server/app-control.ts`: the banner, update and assistant settings
+- `lib/server/app-control.ts`: the banner, update, assistant and suhoor settings, and their history
+- `lib/server/broadcast.ts`: notifications to everyone
 - `components/admin/`: the control panel
 - `components/Morning.tsx`: the interactive alarm builder at the top of the home page
 

@@ -3,16 +3,23 @@ import { getRemoteConfig, type RemoteConfigParameter, type RemoteConfigTemplate 
 import {
   MAX_BANNER_TEXT,
   MAX_BANNER_TITLE,
+  MAX_SUHOOR_DAYS,
   appPlatforms,
   bannerActions,
   bannerLanguages,
   bannerStyles,
+  suhoorCards,
+  usualSuhoor,
   type AppControl,
   type AppPlatform,
   type Banner,
+  type Edition,
+  type Store,
+  type SuhoorControl,
   type BannerText,
   type UpdateRule,
 } from "../app-control-types";
+import { daysBetween, ramadanStart, toDay } from "../ramadan";
 import { site } from "../site";
 import { compareVersions, isVersion } from "../versions";
 import { remoteConfigApp } from "./firebase";
@@ -28,6 +35,7 @@ const minimumKey = (p: AppPlatform) => `${p}_min_version`;
 const UPDATES_ON = "force_update_enabled";
 const ASSISTANT = "ai_enabled";
 const BANNER = "home_banner";
+const SUHOOR = "suhoor";
 
 const config = () => getRemoteConfig(remoteConfigApp());
 
@@ -55,14 +63,69 @@ function readBanner(template: RemoteConfigTemplate): Banner | null {
   }
 }
 
+function readSuhoor(template: RemoteConfigTemplate): SuhoorControl {
+  try {
+    const { card, days, start } = JSON.parse(read(template, SUHOOR)) as Partial<SuhoorControl>;
+    // As the app does, a part that makes no sense is read as the usual one.
+    return {
+      card: suhoorCards.find((c) => c === card) ?? usualSuhoor.card,
+      days: Number.isInteger(days) && days! > 0 ? days! : usualSuhoor.days,
+      start: start && inSeason(start) ? start : "",
+    };
+  } catch {
+    return usualSuhoor;
+  }
+}
+
+/** Whether [start] is a day around the coming Ramadan, not one from last year. */
+const inSeason = (start: string) => Math.abs(daysBetween(ramadanStart(toDay(Date.now())), start)) <= 1;
+
 export async function readAppControl(): Promise<AppControl> {
-  const [template, android, ios] = await Promise.all([config().getTemplate(), storeVersion("android"), storeVersion("ios")]);
-  return {
-    updates: { android: readUpdate(template, "android"), ios: readUpdate(template, "ios") },
-    banner: readBanner(template),
-    assistant: read(template, ASSISTANT) === "true",
-    stores: { android, ios },
-  };
+  const [template, android, ios] = await Promise.all([config().getTemplate(), readStore("android"), readStore("ios")]);
+  return { ...settingsIn(template), stores: { android, ios } };
+}
+
+const settingsIn = (template: RemoteConfigTemplate) => ({
+  updates: { android: readUpdate(template, "android"), ios: readUpdate(template, "ios") },
+  banner: readBanner(template),
+  assistant: read(template, ASSISTANT) === "true",
+  suhoor: readSuhoor(template),
+});
+
+/** The latest editions of the settings, newest first. */
+export async function readHistory(): Promise<Edition[]> {
+  const { versions } = await config().listVersions({ pageSize: 20 });
+  return Promise.all(
+    versions.map(async ({ versionNumber, updateTime, updateOrigin }) => ({
+      version: String(versionNumber),
+      at: Date.parse(updateTime ?? ""),
+      fromPanel: updateOrigin === "ADMIN_SDK_NODE",
+      settings: await config().getTemplateAtVersion(versionNumber!).then(settingsIn).catch(() => null),
+    })),
+  );
+}
+
+/**
+ * Puts the panel's own settings back to an earlier edition. Not Firebase's
+ * rollback: that would also undo unrelated changes made in the console, and
+ * skip the check that people can install what they are asked to.
+ */
+export async function restore(body: Record<string, unknown>): Promise<void> {
+  if (typeof body.version !== "string" || !/^\d{1,12}$/.test(body.version)) throw new Refused(400, "bad-request");
+  const then = await config().getTemplateAtVersion(body.version).then(settingsIn, () => {
+    throw new Refused(404, "not-found");
+  });
+  const values: Values = { [UPDATES_ON]: true, [ASSISTANT]: then.assistant };
+  for (const platform of appPlatforms) {
+    const rule = then.updates[platform];
+    await checkOnStore(platform, rule.offered, body.storeUnknownOk === true);
+    await checkOnStore(platform, rule.required, body.storeUnknownOk === true);
+    Object.assign(values, { [latestKey(platform)]: rule.offered, [minimumKey(platform)]: rule.required });
+  }
+  const over = then.banner?.until && then.banner.until <= Date.now();
+  values[BANNER] = then.banner && !over ? JSON.stringify(then.banner) : "";
+  values[SUHOOR] = JSON.stringify(then.suhoor);
+  await write(values);
 }
 
 type Values = Record<string, string | boolean>;
@@ -99,13 +162,7 @@ export async function saveUpdate(body: Record<string, unknown>): Promise<UpdateR
   let offered = cleanVersion(body.offered);
   if (required && (!offered || compareVersions(offered, required) < 0)) offered = required;
 
-  if (offered) {
-    // Asking for a version nobody can install would lock people out of their
-    // alarms, so it is refused here and not only on the page.
-    const live = await storeVersion(platform);
-    if (!live && body.storeUnknownOk !== true) throw new Refused(409, "store-unknown");
-    if (live && compareVersions(offered, live) > 0) throw new Refused(409, "not-on-store");
-  }
+  await checkOnStore(platform, offered, body.storeUnknownOk === true);
 
   await write((template) => {
     const values: Values = { [UPDATES_ON]: true, [latestKey(platform)]: offered, [minimumKey(platform)]: required };
@@ -121,6 +178,17 @@ export async function saveUpdate(body: Record<string, unknown>): Promise<UpdateR
   return { offered, required };
 }
 
+/**
+ * Asking for a version nobody can install would lock people out of their
+ * alarms, so it is refused here and not only on the page.
+ */
+async function checkOnStore(platform: AppPlatform, version: string, unknownOk: boolean): Promise<void> {
+  if (!version) return;
+  const live = (await readStore(platform)).version;
+  if (!live && !unknownOk) throw new Refused(409, "store-unknown");
+  if (live && compareVersions(version, live) > 0) throw new Refused(409, "not-on-store");
+}
+
 function cleanVersion(value: unknown): string {
   const version = typeof value === "string" ? value.trim() : null;
   if (version === null || (version && !isVersion(version))) throw new Refused(400, "bad-version");
@@ -130,6 +198,20 @@ function cleanVersion(value: unknown): string {
 export async function saveAssistant(body: Record<string, unknown>): Promise<void> {
   if (typeof body.on !== "boolean") throw new Refused(400, "bad-request");
   await write({ [ASSISTANT]: body.on });
+}
+
+export async function saveSuhoor(body: Record<string, unknown>): Promise<SuhoorControl> {
+  const card = suhoorCards.find((c) => c === body.card);
+  const days = body.days;
+  const start = body.start;
+  if (!card || typeof days !== "number" || !Number.isInteger(days) || days < 1 || days > MAX_SUHOOR_DAYS || typeof start !== "string") {
+    throw new Refused(400, "bad-request");
+  }
+  // The alarms of everyone who uses it follow this day.
+  if (start && !(/^\d{4}-\d\d-\d\d$/.test(start) && inSeason(start))) throw new Refused(400, "bad-day");
+  const suhoor = { card, days, start };
+  await write({ [SUHOOR]: JSON.stringify(suhoor) });
+  return suhoor;
 }
 
 export async function removeBanner(): Promise<void> {
@@ -161,7 +243,7 @@ export async function publishBanner(body: Record<string, unknown>): Promise<Bann
   return banner;
 }
 
-function cleanTexts(value: unknown, max: number): BannerText {
+export function cleanTexts(value: unknown, max: number): BannerText {
   const texts = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const clean: BannerText = {};
   for (const language of bannerLanguages) {
@@ -172,7 +254,7 @@ function cleanTexts(value: unknown, max: number): BannerText {
   return clean;
 }
 
-function cleanUrl(value: unknown): string {
+export function cleanUrl(value: unknown): string {
   try {
     const url = new URL(String(value));
     if (url.protocol === "https:") return url.href;
@@ -180,22 +262,35 @@ function cleanUrl(value: unknown): string {
   throw new Refused(400, "bad-link");
 }
 
-async function storeVersion(platform: AppPlatform): Promise<string | null> {
+async function readStore(platform: AppPlatform): Promise<Store> {
   try {
     const signal = AbortSignal.timeout(6000);
     if (platform === "ios") {
       const id = site.appStoreUrl.match(/id(\d+)/)?.[1];
       const response = await fetch(`https://itunes.apple.com/lookup?id=${id}&country=eg`, { signal, cache: "no-store" });
-      const found = (await response.json()) as { results?: { version?: string }[] };
-      return checked(found.results?.[0]?.version);
+      const { results } = (await response.json()) as { results?: Record<string, unknown>[] };
+      const app = results?.[0] ?? {};
+      const count = Number(app.userRatingCount) || 0;
+      return {
+        version: checked(app.version),
+        updatedAt: Date.parse(String(app.currentVersionReleaseDate)) || null,
+        downloads: null,
+        rating: count ? { average: Number(app.averageUserRating), count } : null,
+      };
     }
     // Google has no public lookup, so this reads the store page. If the page
     // changes, the admin is asked to confirm the version themselves.
     const response = await fetch(`${site.playUrl}&hl=en`, { signal, cache: "no-store" });
-    return checked((await response.text()).match(/\[\[\["(\d+(?:\.\d+)+)"\]\]/)?.[1]);
+    const page = await response.text();
+    return {
+      version: checked(page.match(/\[\[\["(\d+(?:\.\d+)+)"\]\]/)?.[1]),
+      updatedAt: Date.parse(page.match(/Updated on<\/div><div[^>]*>([^<]{6,20})</)?.[1] ?? "") || null,
+      downloads: page.match(/>([\d.,]+[KMB]?\+)<\/div><div[^>]*>Downloads</)?.[1] ?? null,
+      rating: null,
+    };
   } catch {
-    return null;
+    return { version: null, updatedAt: null, downloads: null, rating: null };
   }
 }
 
-const checked = (version: string | undefined) => (version && isVersion(version) ? version : null);
+const checked = (version: unknown) => (typeof version === "string" && isVersion(version) ? version : null);

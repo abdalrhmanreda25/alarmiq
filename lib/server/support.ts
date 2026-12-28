@@ -2,7 +2,15 @@ import { createHash } from "node:crypto";
 import { FieldValue, Timestamp, getFirestore, type DocumentSnapshot } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
 import { locales } from "../routes";
-import { MAX_TEXT, type Conversation, type Delivery, type Message } from "../support-types";
+import {
+  MAX_REPLY_TITLE,
+  MAX_SAVED_REPLIES,
+  MAX_TEXT,
+  type Conversation,
+  type Delivery,
+  type Message,
+  type SavedReply,
+} from "../support-types";
 import { firebase } from "./firebase";
 import { Refused } from "./http";
 
@@ -100,6 +108,7 @@ export async function sendFromUser(key: string, body: Record<string, unknown>): 
         lastText: text.slice(0, 140),
         lastFrom: "user",
         unread: true,
+        closed: false,
         updatedAt: now,
         locale,
         platform,
@@ -139,6 +148,7 @@ export async function listConversations(since: number): Promise<Conversation[]> 
     lastText: doc.get("lastText"),
     lastFrom: doc.get("lastFrom"),
     unread: doc.get("unread"),
+    closed: doc.get("closed") === true,
     locale: doc.get("locale"),
     platform: doc.get("platform"),
     version: doc.get("version"),
@@ -172,6 +182,37 @@ export async function reply(id: string, body: Record<string, unknown>): Promise<
   });
 
   return { message, delivery: await notify(ref, conversation, text) };
+}
+
+export async function setClosed(id: string, body: Record<string, unknown>): Promise<void> {
+  if (typeof body.closed !== "boolean") throw new Refused(400, "bad-request");
+  const ref = byId(id);
+  if (!(await ref.get()).exists) throw new Refused(404, "not-found");
+  await ref.update({ closed: body.closed, unread: false });
+}
+
+/** How many messages people sent on each of the last [days] days, oldest first. */
+export async function messagesPerDay(days: number): Promise<{ day: string; count: number }[]> {
+  const names = Array.from({ length: days }, (_, i) => new Date(Date.now() - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10));
+  const found = await db().getAll(...names.map((name) => db().collection("limits").doc(name)));
+  return found.map((doc) => ({ day: doc.id, count: (doc.get("count") as number | undefined) ?? 0 }));
+}
+
+const savedReplies = () => db().collection("settings").doc("replies");
+
+export async function readSavedReplies(): Promise<SavedReply[]> {
+  return ((await savedReplies().get()).get("items") as SavedReply[] | undefined) ?? [];
+}
+
+export async function saveSavedReplies(body: Record<string, unknown>): Promise<SavedReply[]> {
+  if (!Array.isArray(body.items) || body.items.length > MAX_SAVED_REPLIES) throw new Refused(400, "bad-request");
+  const items = body.items.map((item: Record<string, unknown>) => {
+    const title = short(item?.title, MAX_REPLY_TITLE).trim();
+    if (!title) throw new Refused(400, "no-title");
+    return { id: cleanMessageId(item.id), title, text: cleanText(item.text) };
+  });
+  await savedReplies().set({ items });
+  return items;
 }
 
 export async function deleteConversation(id: string): Promise<void> {

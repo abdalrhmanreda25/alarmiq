@@ -15,11 +15,10 @@ import {
 } from "../../lib/app-control-types";
 import { BannerPreview } from "./BannerPreview";
 import { change, saveProblem } from "./client";
-import { Confirm } from "./Confirm";
+import { formatDateTime } from "./format";
 import { Icon } from "./icons";
-import { Field, PageHeader, Status, done, failed, type Note } from "./parts";
+import { Badge, Card, Confirm, Field, LanguageTabs, Status, done, failed, linkProblem, type Note } from "./parts";
 
-const languageNames: Record<BannerLanguage, string> = { ar: "عربي", en: "إنجليزي", fr: "فرنسي" };
 const styleNames: Record<BannerStyle, string> = { info: "معلومة", success: "خبر حلو", warning: "تنبيه", urgent: "مهم جدًا" };
 const actionNames: Record<BannerAction, string> = {
   none: "ولا حاجة",
@@ -31,7 +30,6 @@ const DAY = 86_400_000;
 const durations = { 0: "لحد ما أشيله", 1: "يوم", 3: "3 أيام", 7: "أسبوع", 30: "شهر" };
 /** Leaves the end of the banner that is up now as it is. */
 const SAME_END = -1;
-const date = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
 
 type Draft = Omit<Banner, "id" | "until"> & { days: number };
 const blank: Draft = { style: "info", title: {}, text: {}, action: "none", url: "", platform: "all", days: 0 };
@@ -50,20 +48,11 @@ const same = (a: Draft, b: Draft) => {
   return plain(a) === plain(b);
 };
 
-function linkProblem(url: string): string | undefined {
-  if (!url.trim()) return "اكتب اللينك اللي هيتفتح.";
-  try {
-    if (new URL(url).protocol === "https:") return;
-  } catch {}
-  return "اللينك لازم يكون كامل ويبدأ بـ https://";
-}
-
-export function BannerEditor({ user, saved, onSaved, onDirty, onLeave }: {
+export function BannerEditor({ user, saved, onSaved, onDirty }: {
   user: User;
   saved: Banner | null;
   onSaved: (part: Partial<AppControl>) => void;
   onDirty: (dirty: boolean) => void;
-  onLeave: () => void;
 }) {
   const live = isShowing(saved) ? saved : null;
   const [draft, setDraft] = useState<Draft>(() => draftOf(live));
@@ -138,105 +127,94 @@ export function BannerEditor({ user, saved, onSaved, onDirty, onLeave }: {
 
   const direction = language === "ar" ? "rtl" : "ltr";
   return (
-    <main className="page">
-      <PageHeader title="البانر" onLeave={onLeave}>
-        {!live && "مفيش بانر ظاهر دلوقتي."}
-        {live && (live.until ? `ظاهر دلوقتي لحد ${date.format(live.until)}.` : "ظاهر دلوقتي لحد ما تشيله.")}
-      </PageHeader>
-      <div className="banner-layout">
+    <>
+      <p className="callout"><Icon name="info" /><span>بيظهر في النسخ الأحدث من أندرويد 1.0.4 وآيفون 1.0.7. النسخ المنشورة دلوقتي مش هتعرضه.</span></p>
+      <div className="editor">
+        <Card title={live ? "تعديل البانر" : "بانر جديد"}
+          about={live ? (live.until ? `ظاهر لحد ${formatDateTime(live.until)}` : "ظاهر لحد ما تشيله") : "مفيش بانر ظاهر دلوقتي"}
+          action={live && <Badge tone="good">ظاهر</Badge>}>
+          <form ref={form} className="form" noValidate onSubmit={publish}>
+            <LanguageTabs name="banner-language" written={draft.title} value={language} onChange={setLanguage} />
+            <Field label="العنوان" error={errors.title} length={draft.title[language]?.length} max={MAX_BANNER_TITLE}>
+              {(control) => (
+                <input {...control} type="text" name="title" dir={direction} maxLength={MAX_BANNER_TITLE} value={draft.title[language] ?? ""}
+                  onChange={(event) => write("title", event.target.value)} />
+              )}
+            </Field>
+            <Field label="التفاصيل (مش لازم)" length={draft.text[language]?.length} max={MAX_BANNER_TEXT}>
+              {(control) => (
+                <textarea {...control} rows={3} dir={direction} maxLength={MAX_BANNER_TEXT} value={draft.text[language] ?? ""}
+                  onChange={(event) => write("text", event.target.value)} />
+              )}
+            </Field>
+            <p className="hint">اللغة اللي تسيبها فاضية، أصحابها بيشوفوا الإنجليزي، ولو مش مكتوب بيشوفوا العربي.</p>
+
+            <fieldset className="styles">
+              <legend>النوع</legend>
+              {bannerStyles.map((style) => (
+                <label key={style} className={style}>
+                  <input type="radio" name="style" checked={style === draft.style} onChange={() => edit({ style })} />
+                  <span><Icon name={style} />{styleNames[style]}</span>
+                </label>
+              ))}
+            </fieldset>
+
+            <Field label="لما حد يدوس عليه">
+              {(control) => (
+                <select {...control} name="action" value={draft.action} onChange={(event) => edit({ action: event.target.value as BannerAction })}>
+                  {Object.entries(actionNames).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                </select>
+              )}
+            </Field>
+            {draft.action === "link" && (
+              <Field label="اللينك" error={errors.url}>
+                {(control) => (
+                  <input {...control} type="url" name="url" dir="ltr" placeholder="https://" value={draft.url}
+                    onBlur={() => draft.url && setErrors((old) => ({ ...old, url: linkProblem(draft.url) }))}
+                    onChange={(event) => edit({ url: event.target.value })} />
+                )}
+              </Field>
+            )}
+            <div className="pair">
+              <Field label="يظهر عند">
+                {(control) => (
+                  <select {...control} name="platform" value={draft.platform} onChange={(event) => edit({ platform: event.target.value as Banner["platform"] })}>
+                    <option value="all">الكل</option>
+                    <option value="android">أندرويد بس</option>
+                    <option value="ios">آيفون بس</option>
+                  </select>
+                )}
+              </Field>
+              <Field label="مدة الظهور">
+                {(control) => (
+                  <select {...control} name="days" value={draft.days} onChange={(event) => edit({ days: Number(event.target.value) })}>
+                    {live && live.until > 0 && <option value={SAME_END}>زي ما هي (لحد {formatDateTime(live.until)})</option>}
+                    {Object.entries(durations).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                  </select>
+                )}
+              </Field>
+            </div>
+            <p className="hint">كل نشر بيظهر من جديد، حتى للي قفل البانر اللي قبله.</p>
+
+            <div className="actions">
+              <button type="submit" className="button primary" disabled={busy || Boolean(live && !dirty)}>
+                {busy ? "جارٍ الحفظ…" : live ? "انشر التعديل" : "انشر البانر"}
+              </button>
+              {live && <button type="button" className="button" disabled={busy} onClick={() => setAsking(true)}>شيل البانر</button>}
+              {dirty && !busy && (
+                <button type="button" className="button" onClick={() => { setDraft(base); setErrors({}); setNote(null); }}>إلغاء التعديل</button>
+              )}
+              <Status note={note} />
+            </div>
+          </form>
+        </Card>
         <BannerPreview draft={draft} language={language} />
-        <form ref={form} className={`card ${dirty ? "dirty" : ""}`} noValidate onSubmit={publish}>
-          <fieldset className="segments" aria-label="اللغة">
-            {bannerLanguages.map((l) => (
-              <label key={l}>
-                <input type="radio" name="language" checked={l === language} onChange={() => setLanguage(l)} />
-                <span>
-                  {languageNames[l]}
-                  {filled(draft.title).includes(l) && <><Icon name="success" /><span className="sr">مكتوب</span></>}
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          <Field label="العنوان" error={errors.title} length={draft.title[language]?.length} max={MAX_BANNER_TITLE}>
-            {(control) => (
-              <input {...control} type="text" name="title" dir={direction} maxLength={MAX_BANNER_TITLE} value={draft.title[language] ?? ""}
-                onChange={(event) => write("title", event.target.value)} />
-            )}
-          </Field>
-          <Field label="التفاصيل (مش لازم)" length={draft.text[language]?.length} max={MAX_BANNER_TEXT}>
-            {(control) => (
-              <textarea {...control} rows={3} dir={direction} maxLength={MAX_BANNER_TEXT} value={draft.text[language] ?? ""}
-                onChange={(event) => write("text", event.target.value)} />
-            )}
-          </Field>
-          <p className="hint">اللغة اللي تسيبها فاضية، أصحابها بيشوفوا الإنجليزي، ولو مش مكتوب بيشوفوا العربي.</p>
-
-          <fieldset className="styles">
-            <legend>النوع</legend>
-            {bannerStyles.map((style) => (
-              <label key={style} className={style}>
-                <input type="radio" name="style" checked={style === draft.style} onChange={() => edit({ style })} />
-                <span><Icon name={style} />{styleNames[style]}</span>
-              </label>
-            ))}
-          </fieldset>
-
-          <Field label="لما حد يدوس عليه">
-            {(control) => (
-              <select {...control} name="action" value={draft.action} onChange={(event) => edit({ action: event.target.value as BannerAction })}>
-                {Object.entries(actionNames).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-              </select>
-            )}
-          </Field>
-          {draft.action === "link" && (
-            <Field label="اللينك" error={errors.url}>
-              {(control) => (
-                <input {...control} type="url" name="url" dir="ltr" placeholder="https://" value={draft.url}
-                  onBlur={() => draft.url && setErrors((old) => ({ ...old, url: linkProblem(draft.url) }))}
-                  onChange={(event) => edit({ url: event.target.value })} />
-              )}
-            </Field>
-          )}
-          <div className="pair">
-            <Field label="يظهر عند">
-              {(control) => (
-                <select {...control} name="platform" value={draft.platform} onChange={(event) => edit({ platform: event.target.value as Banner["platform"] })}>
-                  <option value="all">الكل</option>
-                  <option value="android">أندرويد بس</option>
-                  <option value="ios">آيفون بس</option>
-                </select>
-              )}
-            </Field>
-            <Field label="مدة الظهور">
-              {(control) => (
-                <select {...control} name="days" value={draft.days} onChange={(event) => edit({ days: Number(event.target.value) })}>
-                  {live && live.until > 0 && <option value={SAME_END}>زي ما هي (لحد {date.format(live.until)})</option>}
-                  {Object.entries(durations).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-                </select>
-              )}
-            </Field>
-          </div>
-          <p className="hint">
-            البانر بيظهر في النسخ الأحدث من أندرويد 1.0.4 وآيفون 1.0.7. النسخ الأقدم مش هتعرضه. كل نشر بيظهر من جديد حتى للي قفل البانر اللي قبله.
-          </p>
-
-          <footer>
-            <button type="submit" className="primary" disabled={busy || Boolean(live && !dirty)}>
-              {busy ? "جارٍ الحفظ…" : live ? "انشر التعديل" : "انشر البانر"}
-            </button>
-            {live && <button type="button" className="secondary" disabled={busy} onClick={() => setAsking(true)}>شيل البانر</button>}
-            {dirty && !busy && (
-              <button type="button" className="secondary" onClick={() => { setDraft(base); setErrors({}); setNote(null); }}>إلغاء التعديل</button>
-            )}
-            <Status note={note} />
-          </footer>
-        </form>
       </div>
       {asking && (
         <Confirm title="تشيل البانر؟" action="شيله" onYes={takeDown} onNo={() => setAsking(false)}>
           <p>هيختفي من التطبيق عند الكل. الكلام هيفضل مكتوب هنا لو حبيت تنشره تاني.</p>
         </Confirm>
       )}
-    </main>
+    </>
   );
 }

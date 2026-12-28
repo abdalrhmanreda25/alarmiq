@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { Banner, BannerLanguage, BannerText } from "../../lib/app-control-types";
+import type { Banner, BannerLanguage } from "../../lib/app-control-types";
 import { Icon } from "./icons";
+import { Card, Tabs, pickText as pick } from "./parts";
 
 /** The words the app itself shows, so the preview reads like the real screen. */
 const words = {
@@ -11,24 +12,14 @@ const words = {
   fr: { alarms: "Alarmes", active: "2 sur 2 actives", first: "Routine du matin", second: "Sport", store: "Mettre à jour", support: "Nous écrire", link: "En savoir plus", empty: "Titre du bandeau" },
 };
 
-/** Same order as HomeBanner.pick in the app: own language, English, Arabic, any. */
-const pick = (texts: BannerText, language: BannerLanguage) =>
-  [texts[language], texts.en, texts.ar, texts.fr].map((text) => text?.trim()).find(Boolean) ?? "";
-
 export function BannerPreview({ draft, language }: { draft: Pick<Banner, "style" | "title" | "text" | "action">; language: BannerLanguage }) {
   const [scheme, setScheme] = useState<"light" | "dark">(() => (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
   const t = words[language];
   const text = pick(draft.text, language);
   return (
-    <div className="preview">
-      <fieldset className="segments schemes" aria-label="وضع المعاينة">
-        {(["light", "dark"] as const).map((value) => (
-          <label key={value} title={value === "light" ? "الوضع الفاتح" : "الوضع الغامق"}>
-            <input type="radio" name="scheme" checked={value === scheme} onChange={() => setScheme(value)} />
-            <span><Icon name={value === "light" ? "sun" : "moon"} />{value === "light" ? "فاتح" : "غامق"}</span>
-          </label>
-        ))}
-      </fieldset>
+    <Card title="شكله في التطبيق" className="preview-card">
+      <Tabs<"light" | "dark"> label="وضع المعاينة" name="scheme" value={scheme} onChange={setScheme}
+        options={[{ value: "light", label: <><Icon name="sun" />فاتح</> }, { value: "dark", label: <><Icon name="moon" />غامق</> }]} />
       <figure className={`phone ${scheme}`} lang={language} dir={language === "ar" ? "rtl" : "ltr"} aria-label="شكل البانر في التطبيق">
         <div className="screen">
           <p className="screen-title">{t.alarms}</p>
@@ -50,6 +41,6 @@ export function BannerPreview({ draft, language }: { draft: Pick<Banner, "style"
           ))}
         </div>
       </figure>
-    </div>
+    </Card>
   );
 }

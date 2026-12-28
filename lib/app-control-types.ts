@@ -36,10 +36,45 @@ export type Banner = {
   until: number;
 };
 
+export const suhoorCards = ["auto", "on", "off"] as const;
+export type SuhoorCard = (typeof suhoorCards)[number];
+
+/** Stored as JSON in Remote Config and read by the app's SuhoorControl model. */
+export type SuhoorControl = {
+  /** "auto" shows the card from [days] before Ramadan until it ends. */
+  card: SuhoorCard;
+  days: number;
+  /** The announced first day of Ramadan; empty goes by the calendar. */
+  start: string;
+};
+/** What the app does until something is published. */
+export const usualSuhoor: SuhoorControl = { card: "auto", days: 14, start: "" };
+export const MAX_SUHOOR_DAYS = 90;
+
 export type AppControl = {
   updates: Record<AppPlatform, UpdateRule>;
   banner: Banner | null;
   assistant: boolean;
-  /** The version each store offers now; null when it could not be read. */
-  stores: Record<AppPlatform, string | null>;
+  suhoor: SuhoorControl;
+  stores: Record<AppPlatform, Store>;
+};
+
+/** What the store shows about the app; null for whatever could not be read. */
+export type Store = {
+  version: string | null;
+  /** Milliseconds since 1970. */
+  updatedAt: number | null;
+  /** As the store words it, like "100+". Apple does not publish it. */
+  downloads: string | null;
+  rating: { average: number; count: number } | null;
+};
+
+/** One published edition of the settings. */
+export type Edition = {
+  version: string;
+  at: number;
+  /** Published from this panel, not the Firebase console. */
+  fromPanel: boolean;
+  /** Null when Firebase no longer keeps what it held. */
+  settings: Omit<AppControl, "stores"> | null;
 };

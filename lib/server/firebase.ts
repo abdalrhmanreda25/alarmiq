@@ -19,13 +19,20 @@ export function firebase(): App {
 }
 
 /**
- * Remote Config has no emulator, and a publish reaches every phone. So a local
- * run has to name a stand-in server, and gets a credential Google would refuse.
+ * For what reaches every phone: Remote Config and notifications. Neither has
+ * an emulator, so a local run gets a credential Google refuses.
  */
-export function remoteConfigApp(): App {
+export function broadcastApp(): App {
   if (!process.env.FIRESTORE_EMULATOR_HOST) return firebase();
-  if (!process.env.FIREBASE_REMOTE_CONFIG_URL_BASE) throw new Error("FIREBASE_REMOTE_CONFIG_URL_BASE is not set");
-  const name = "local-remote-config";
+  const name = "local-broadcast";
   const credential = { getAccessToken: async () => ({ access_token: "local", expires_in: 3600 }) };
   return getApps().find((app) => app.name === name) ?? initializeApp({ projectId: firebaseConfig.projectId, credential }, name);
+}
+
+/** A local run also has to name a stand-in server for Remote Config. */
+export function remoteConfigApp(): App {
+  if (process.env.FIRESTORE_EMULATOR_HOST && !process.env.FIREBASE_REMOTE_CONFIG_URL_BASE) {
+    throw new Error("FIREBASE_REMOTE_CONFIG_URL_BASE is not set");
+  }
+  return broadcastApp();
 }
