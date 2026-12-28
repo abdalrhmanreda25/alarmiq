@@ -14,9 +14,12 @@ export const site = {
 /**
  * The full public address, set when building for production, for example
  * NEXT_PUBLIC_SITE_URL=https://example.com or https://user.github.io/alarmiq.
+ * On Vercel it can be left out: Vercel provides the production domain.
  */
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (vercelDomain ? `https://${vercelDomain}` : "http://localhost:3000")
 ).replace(/\/+$/, "");
 
 /** The folder part of the address, when the site is not at a domain root. */
