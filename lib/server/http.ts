@@ -1,5 +1,12 @@
-import { getAuth } from "firebase-admin/auth";
-import { firebase } from "./firebase";
+import { createRemoteJWKSet, errors, jwtVerify } from "jose";
+import { firebaseConfig } from "../firebase-config";
+
+// Google's public keys for Firebase sign-in; jose fetches and caches them.
+// firebase-admin/auth would do this check too, but it loads an ES module with
+// require(), which Vercel refuses, and that took the whole API down.
+const googleKeys = createRemoteJWKSet(
+  new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
+);
 
 /** A refusal the caller is told about, as opposed to a bug. */
 export class Refused extends Error {
@@ -44,14 +51,20 @@ export async function requireAdmin(request: Request): Promise<void> {
 
   const token = bearer(request);
   if (!token) throw new Refused(401, "signed-out");
-  const user = await getAuth(firebase())
-    .verifyIdToken(token)
-    .catch((error: { code?: string }) => {
+  const user = await jwtVerify(token, googleKeys, {
+    algorithms: ["RS256"],
+    audience: firebaseConfig.projectId,
+    issuer: `https://securetoken.google.com/${firebaseConfig.projectId}`,
+    requiredClaims: ["exp", "iat", "sub"],
+  }).then(
+    ({ payload }) => payload as { email?: string; email_verified?: boolean; firebase?: { sign_in_provider?: string } },
+    (error: { code?: string }) => {
       // An expired sign-in is routine; anything else may be a setup mistake.
-      if (error.code !== "auth/id-token-expired") console.error("Admin sign-in refused:", error.code);
+      if (!(error instanceof errors.JWTExpired)) console.error("Admin sign-in refused:", error.code);
       throw new Refused(401, "signed-out");
-    });
-  const isGoogle = user.firebase.sign_in_provider === "google.com";
+    },
+  );
+  const isGoogle = user.firebase?.sign_in_provider === "google.com";
   if (!isGoogle || !user.email_verified || user.email?.toLowerCase() !== allowed) {
     throw new Refused(403, "not-admin");
   }
