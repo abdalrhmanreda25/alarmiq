@@ -105,9 +105,10 @@ export const fr: Content = {
           blocks: [
             "Certaines fonctions ont besoin d’Internet. Tout service auquel votre téléphone se connecte reçoit aussi votre adresse IP.",
             [
-              "**Assistant vocal :** quand vous lui parlez, l’enregistrement est envoyé à Google Gemini pour être compris. L’app supprime ensuite sa propre copie.",
+              "**Assistant vocal :** quand vous lui parlez, l’enregistrement est envoyé à Google Gemini pour être compris. L’app supprime ensuite sa propre copie. Google traite ce qu’il reçoit selon les [conditions de l’API Gemini](https://ai.google.dev/gemini-api/terms), et peut le conserver et l’utiliser pour améliorer ses services. Si vous ne le souhaitez pas, n’utilisez pas l’assistant vocal. Tout ce qu’il fait peut aussi se faire à la main.",
               "**Cartes et lieux :** l’alarme de trajet charge les cartes depuis OpenStreetMap. Vos recherches de lieux, les points choisis et, pour trouver le nom d’un lieu ou des résultats proches, votre position sont envoyés au service Nominatim d’OpenStreetMap. Les alarmes de Fajr et de souhour utilisent le même service pour afficher le nom de votre zone.",
-              "**Notifications et réglages de l’app :** Google Firebase attribue à votre installation un identifiant et un jeton de notification, pour envoyer des notifications et vérifier les mises à jour.",
+              "**Notifications et réglages de l’app :** Google Firebase attribue à votre installation un identifiant et un jeton de notification, pour envoyer des notifications et vérifier les mises à jour. Les annonces sont envoyées par type de téléphone et langue de l’app.",
+              "**Lecture de code-barres, sur Android :** ML Kit de Google lit le code sur votre téléphone. Google peut recevoir des détails techniques sur l’appareil, l’app et le fonctionnement du lecteur, mais pas l’image.",
               "**Rapports de plantage :** en cas de problème, Sentry reçoit l’erreur, la version de l’app et des détails techniques sur l’appareil. Nous avons désactivé le réglage qui ajoute des données personnelles à ces rapports.",
               "**Messages à l’assistance, seulement si vous nous écrivez depuis l’app :** vos messages, nos réponses, la langue et la version de l’app, le système utilisé (Android ou iOS) et votre jeton de notification sont enregistrés chez Google Firebase, dans l’Union européenne. Ils passent par Vercel, qui héberge notre site, et les réponses vous sont aussi envoyées en notification. Nous les utilisons uniquement pour vous répondre et les conservons jusqu’à ce que vous supprimiez la conversation dans l’app ou nous le demandiez.",
               "**Mesure publicitaire, seulement si vous l’activez :** voir la section suivante.",
@@ -156,6 +157,11 @@ export const fr: Content = {
               "**Suivi, sur iOS :** seulement si vous activez le partage avec Meta.",
             ],
           ],
+        },
+        {
+          id: "age",
+          title: "Âge",
+          blocks: ["Alarmiq s’adresse aux personnes de 18 ans et plus, et n’est pas conçu pour les enfants. L’app ne demande pas votre âge. Si vous pensez qu’un enfant nous a envoyé des informations, écrivez à {email} et nous les supprimerons."],
         },
         {
           id: "rights",

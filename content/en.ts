@@ -105,9 +105,10 @@ export const en: Content = {
           blocks: [
             "Some features need the internet. Any service your phone connects to also receives your IP address.",
             [
-              "**Voice assistant:** when you speak to it, the recording is sent to Google Gemini to be understood. The app deletes its own copy of the recording afterwards.",
+              "**Voice assistant:** when you speak to it, the recording is sent to Google Gemini to be understood. The app deletes its own copy of the recording afterwards. Google handles what it receives under the [Gemini API terms](https://ai.google.dev/gemini-api/terms), and may keep it and use it to improve its services. If you do not want this, do not use the voice assistant. Everything it does can also be done by hand.",
               "**Maps and places:** Trip Alarm loads map tiles from OpenStreetMap. Place searches, the points you pick and, to look up place names or nearby results, your location are sent to OpenStreetMap's Nominatim service. The Fajr and suhoor alarms use the same service to show the name of your area.",
-              "**Push notifications and app settings:** Google Firebase gives your app installation an identifier and a notification token, so we can send notifications and check for app updates.",
+              "**Push notifications and app settings:** Google Firebase gives your app installation an identifier and a notification token, so we can send notifications and check for app updates. Announcements are sent by type of phone and app language.",
+              "**Barcode scanning, on Android:** Google's ML Kit reads the barcode on your phone. Google may receive technical details about the device and the app, and how well the scanner works, but not the picture.",
               "**Crash reports:** when something goes wrong, Sentry receives the error, the app version and technical details about the device. We have turned off the setting that adds personal details to these reports.",
               "**Messages to support, only if you write to us from the app:** your messages, our replies, the app's language and version, whether you use Android or iOS, and your notification token are stored with Google Firebase in the European Union. They pass through Vercel, which hosts our website, and replies are also sent to you as notifications. We use them only to answer you, and keep them until you delete the conversation in the app or ask us to.",
               "**Ad measurement, only if you turn it on:** see the next section.",
@@ -156,6 +157,11 @@ export const en: Content = {
               "**Tracking, on iOS:** only if you turn on sharing with Meta.",
             ],
           ],
+        },
+        {
+          id: "age",
+          title: "Age",
+          blocks: ["Alarmiq is meant for people aged 18 and over, and is not made for children. The app does not ask for your age. If you think a child has sent us information, write to {email} and we will delete it."],
         },
         {
           id: "rights",
