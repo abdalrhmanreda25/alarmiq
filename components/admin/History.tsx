@@ -2,8 +2,9 @@
 
 import type { User } from "firebase/auth";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { appPlatforms, type AppControl, type Edition } from "../../lib/app-control-types";
+import { appPlatforms, featureNames, type AppControl, type Edition } from "../../lib/app-control-types";
 import { ApiError, api, change, saveProblem } from "./client";
+import { featureText } from "./Features";
 import { formatDateTime, formatLongDay, platformNames } from "./format";
 import { Icon } from "./icons";
 import { Badge, Card, Confirm, Empty, LoadError, Skeleton, Status, done, failed, pickText, type Note } from "./parts";
@@ -26,6 +27,9 @@ function differences(before: Settings, after: Settings): ReactNode[] {
     found.push(after.banner ? <>البانر: <span dir="auto">{pickText(after.banner.title, "ar")}</span></> : "البانر اتشال");
   }
   if (before.assistant !== after.assistant) found.push(after.assistant ? "المساعد الصوتي اتفتح" : "المساعد الصوتي اتقفل");
+  for (const name of featureNames) {
+    if (before.features[name] !== after.features[name]) found.push(`${featureText[name].label}: ${after.features[name] ? "اتفتح" : "اتقفل"}`);
+  }
   const [was, is] = [before.suhoor, after.suhoor];
   if (was.card !== is.card || (is.card === "auto" && was.days !== is.days)) {
     found.push({ auto: `كارت السحور يظهر قبل رمضان بـ${daysText(is.days)}`, on: "كارت السحور ظاهر على طول", off: "كارت السحور اتقفل" }[is.card]);

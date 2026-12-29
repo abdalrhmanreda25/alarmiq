@@ -9,6 +9,7 @@ import { basePath } from "../../lib/site";
 import type { SavedReply } from "../../lib/support-types";
 import { BannerEditor } from "./BannerEditor";
 import { api, auth } from "./client";
+import { Features } from "./Features";
 import { History } from "./History";
 import { Icon, type IconName } from "./icons";
 import { Messages } from "./Messages";
@@ -28,16 +29,17 @@ const pages = {
   push: { label: "الإشعارات", icon: "push", about: "إشعار يوصل لكل المستخدمين" },
   banner: { label: "البانر", icon: "banner", about: "إعلان يظهر في أول شاشة المنبهات" },
   suhoor: { label: "منبه السحور", icon: "moon", about: "إمتى يظهر في التطبيق، وأول يوم رمضان" },
+  features: { label: "المميزات", icon: "features", about: "افتح أو اقفل أي جزء من التطبيق" },
   updates: { label: "التحديثات", icon: "updates", about: "التغيير بيوصل للموبايل لما التطبيق يتفتح، وممكن ياخد لحد ساعة" },
   history: { label: "سجل التغييرات", icon: "history", about: "كل تغيير اتنشر في إعدادات التطبيق" },
-  settings: { label: "الإعدادات", icon: "settings", about: "مميزات التطبيق، وشكل اللوحة، والحساب" },
+  settings: { label: "الإعدادات", icon: "settings", about: "شكل اللوحة، والحساب" },
 } satisfies Record<string, { label: string; icon: IconName; about: string }>;
 type Page = keyof typeof pages;
 
 const menu: { label?: string; pages: Page[] }[] = [
   { pages: ["overview"] },
   { label: "الدعم", pages: ["messages", "replies"] },
-  { label: "التطبيق", pages: ["push", "banner", "suhoor", "updates"] },
+  { label: "التطبيق", pages: ["push", "banner", "features", "suhoor", "updates"] },
   { label: "النظام", pages: ["history", "settings"] },
 ];
 
@@ -79,7 +81,7 @@ export function Admin() {
   );
 }
 
-const settingsOf = ({ updates, banner, assistant, suhoor }: AppControl) => JSON.stringify([updates, banner, assistant, suhoor]);
+const settingsOf = ({ updates, banner, assistant, features, suhoor }: AppControl) => JSON.stringify([updates, banner, assistant, features, suhoor]);
 
 function Panel({ user }: { user: User }) {
   const [page, setPage] = useState<Page>("overview");
@@ -238,10 +240,11 @@ function Panel({ user }: { user: User }) {
     replies: () => <Replies user={user} items={replies} onRetry={loadReplies} onSaved={setReplies} />,
     push: () => <Push user={user} visit={visit} onDirty={markPush} />,
     banner: () => needsControl((c) => <BannerEditor key={edition} user={user} saved={c.banner} onSaved={saved} onDirty={markBanner} />),
+    features: () => needsControl((c) => <Features user={user} control={c} onSaved={saved} />),
     suhoor: () => needsControl((c) => <Suhoor key={edition} user={user} live={c.suhoor} onSaved={saved} onDirty={markSuhoor} />),
     updates: () => needsControl((c) => <Updates key={edition} user={user} control={c} onSaved={saved} onDirty={markUpdates} />),
     history: () => <History user={user} control={control} active={page === "history"} visit={visit} onRestored={load} />,
-    settings: () => needsControl((c) => <Settings user={user} control={c} theme={theme} onTheme={pickTheme} onSaved={saved} onLeave={leave} />),
+    settings: () => <Settings user={user} theme={theme} onTheme={pickTheme} onLeave={leave} />,
   };
 
   return (

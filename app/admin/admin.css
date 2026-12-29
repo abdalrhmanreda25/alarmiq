@@ -262,9 +262,13 @@ a.stat:hover { border-color: var(--accent-ink); }
 .row > div { flex: 1; min-width: 0; }
 .row label, .row b { font-weight: 700; }
 .row p { font-size: 0.9rem; color: var(--ink-soft); }
-.row + .status { margin-top: 0.75rem; }
+.rows .row { padding-block: 0.8rem; }
+.rows .row:first-child { padding-top: 0; }
+.rows .row:last-child { padding-bottom: 0; }
+.rows .row + .row { border-top: 1px solid var(--line); }
+.rows + .status { margin-top: 0.75rem; }
 .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); align-items: start; gap: 1rem; }
-.suhoor, .choices { display: grid; gap: 1rem; }
+.suhoor, .choices, .stacked { display: grid; gap: 1rem; }
 .choices { gap: 0.8rem; }
 .choices select { max-width: 12rem; }
 .outcome { font-weight: 700; }

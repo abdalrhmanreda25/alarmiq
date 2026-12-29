@@ -1,13 +1,10 @@
 "use client";
 
 import type { User } from "firebase/auth";
-import { useState } from "react";
-import type { AppControl } from "../../lib/app-control-types";
 import { firebaseConfig } from "../../lib/firebase-config";
 import { site } from "../../lib/site";
-import { change, saveProblem } from "./client";
 import { Icon } from "./icons";
-import { Card, Status, Tabs, done, failed, type Note } from "./parts";
+import { Card, Tabs } from "./parts";
 
 export type Theme = "auto" | "light" | "dark";
 const THEME_KEY = "admin-theme";
@@ -29,45 +26,14 @@ const links = [
   { name: "Vercel", url: "https://vercel.com/dashboard" },
 ];
 
-export function Settings({ user, control, theme, onTheme, onSaved, onLeave }: {
+export function Settings({ user, theme, onTheme, onLeave }: {
   user: User;
-  control: AppControl;
   theme: Theme;
   onTheme: (theme: Theme) => void;
-  onSaved: (part: Partial<AppControl>) => void;
   onLeave: () => void;
 }) {
-  const [wanted, setWanted] = useState<boolean | null>(null);
-  const [note, setNote] = useState<Note>(null);
-
-  async function flip(next: boolean) {
-    setWanted(next);
-    setNote(null);
-    try {
-      await change(user, { change: "assistant", on: next });
-      onSaved({ assistant: next });
-      setNote(done(next ? "المساعد اتفتح." : "المساعد اتقفل."));
-    } catch (error) {
-      setNote(failed(saveProblem(error)));
-    } finally {
-      setWanted(null);
-    }
-  }
-
   return (
     <div className="settings">
-      <Card title="مميزات التطبيق">
-        <div className="row">
-          <Icon name="assistant" />
-          <div>
-            <label htmlFor="assistant">المساعد الصوتي</label>
-            <p id="assistant-help">زرار المساعد في التطبيق. بيبعت الصوت لـ Google Gemini، وبيتغيّر في التطبيقات المفتوحة على طول.</p>
-          </div>
-          <input id="assistant" type="checkbox" role="switch" checked={wanted ?? control.assistant} disabled={wanted !== null} aria-describedby="assistant-help"
-            onChange={(event) => flip(event.target.checked)} />
-        </div>
-        <Status note={note} />
-      </Card>
       <Card title="شكل اللوحة">
         <Tabs label="شكل اللوحة" name="theme" value={theme} onChange={onTheme}
           options={[{ value: "auto", label: "زي الجهاز" }, { value: "light", label: <><Icon name="sun" />فاتح</> }, { value: "dark", label: <><Icon name="moon" />غامق</> }]} />

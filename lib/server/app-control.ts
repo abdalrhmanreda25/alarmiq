@@ -8,12 +8,15 @@ import {
   bannerActions,
   bannerLanguages,
   bannerStyles,
+  featureNames,
   suhoorCards,
+  usualFeatures,
   usualSuhoor,
   type AppControl,
   type AppPlatform,
   type Banner,
   type Edition,
+  type Features,
   type Store,
   type SuhoorControl,
   type BannerText,
@@ -36,6 +39,7 @@ const UPDATES_ON = "force_update_enabled";
 const ASSISTANT = "ai_enabled";
 const BANNER = "home_banner";
 const SUHOOR = "suhoor";
+const FEATURES = "app_features";
 
 const config = () => getRemoteConfig(remoteConfigApp());
 
@@ -77,6 +81,19 @@ function readSuhoor(template: RemoteConfigTemplate): SuhoorControl {
   }
 }
 
+/** As the app does, a switch that is missing or makes no sense is the usual one. */
+function readFeatures(template: RemoteConfigTemplate): Features {
+  const features = { ...usualFeatures };
+  try {
+    const published = JSON.parse(read(template, FEATURES)) as Partial<Record<string, unknown>> | null;
+    for (const name of featureNames) {
+      const on = published?.[name];
+      if (typeof on === "boolean") features[name] = on;
+    }
+  } catch {}
+  return features;
+}
+
 /** Whether [start] is a day around the coming Ramadan, not one from last year. */
 const inSeason = (start: string) => Math.abs(daysBetween(ramadanStart(toDay(Date.now())), start)) <= 1;
 
@@ -89,6 +106,7 @@ const settingsIn = (template: RemoteConfigTemplate) => ({
   updates: { android: readUpdate(template, "android"), ios: readUpdate(template, "ios") },
   banner: readBanner(template),
   assistant: read(template, ASSISTANT) === "true",
+  features: readFeatures(template),
   suhoor: readSuhoor(template),
 });
 
@@ -125,6 +143,7 @@ export async function restore(body: Record<string, unknown>): Promise<void> {
   const over = then.banner?.until && then.banner.until <= Date.now();
   values[BANNER] = then.banner && !over ? JSON.stringify(then.banner) : "";
   values[SUHOOR] = JSON.stringify(then.suhoor);
+  values[FEATURES] = JSON.stringify(then.features);
   await write(values);
 }
 
@@ -198,6 +217,19 @@ function cleanVersion(value: unknown): string {
 export async function saveAssistant(body: Record<string, unknown>): Promise<void> {
   if (typeof body.on !== "boolean") throw new Refused(400, "bad-request");
   await write({ [ASSISTANT]: body.on });
+}
+
+/** Flips one switch and leaves the others as they are live, not as the page last saw them. */
+export async function saveFeature(body: Record<string, unknown>): Promise<Features> {
+  const name = featureNames.find((n) => n === body.feature);
+  const on = body.on;
+  if (!name || typeof on !== "boolean") throw new Refused(400, "bad-request");
+  let features = usualFeatures as Features;
+  await write((template) => {
+    features = { ...readFeatures(template), [name]: on };
+    return { [FEATURES]: JSON.stringify(features) };
+  });
+  return features;
 }
 
 export async function saveSuhoor(body: Record<string, unknown>): Promise<SuhoorControl> {

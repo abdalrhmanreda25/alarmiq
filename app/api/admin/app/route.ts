@@ -4,6 +4,7 @@ import {
   removeBanner,
   restore,
   saveAssistant,
+  saveFeature,
   saveSuhoor,
   saveUpdate,
 } from "../../../../lib/server/app-control";
@@ -25,6 +26,8 @@ export const POST = (request: Request) =>
       case "assistant":
         await saveAssistant(body);
         break;
+      case "feature":
+        return { features: await saveFeature(body) };
       case "banner":
         return { banner: await publishBanner(body) };
       case "suhoor":

@@ -51,10 +51,32 @@ export type SuhoorControl = {
 export const usualSuhoor: SuhoorControl = { card: "auto", days: 14, start: "" };
 export const MAX_SUHOOR_DAYS = 90;
 
+/**
+ * Parts of the app that can be switched off, with what the app does until
+ * something is published. Stored as JSON in Remote Config and read by the
+ * app's AppFeatures model, which has the same names and defaults.
+ */
+export const usualFeatures = {
+  metaSharing: false,
+  fajr: true,
+  trip: true,
+  barcode: true,
+  shake: true,
+  recordVoice: true,
+  wakeCheck: true,
+  worldClock: true,
+  gameTimer: true,
+  sleepInsights: true,
+};
+export type Feature = keyof typeof usualFeatures;
+export type Features = Record<Feature, boolean>;
+export const featureNames = Object.keys(usualFeatures) as Feature[];
+
 export type AppControl = {
   updates: Record<AppPlatform, UpdateRule>;
   banner: Banner | null;
   assistant: boolean;
+  features: Features;
   suhoor: SuhoorControl;
   stores: Record<AppPlatform, Store>;
 };

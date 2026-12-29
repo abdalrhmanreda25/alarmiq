@@ -75,7 +75,7 @@ export const en: Content = {
     privacy: {
       title: "Privacy policy",
       description: "What Alarmiq stores on your phone, what it sends, to whom, and how to opt out.",
-      updated: "December 28, 2026",
+      updated: "December 29, 2026",
       sections: [
         {
           id: "introduction",
@@ -119,11 +119,11 @@ export const en: Content = {
           id: "meta",
           title: "Meta SDK and advertising",
           blocks: [
-            "Alarmiq does not show ads. We advertise Alarmiq on Meta's services, such as Facebook and Instagram, and the app includes the Meta (Facebook) SDK to measure those ads. **It is off by default** and starts only if you turn on **Share app activity with Meta** in the app's Settings.",
+            "Alarmiq does not show ads. We advertise Alarmiq on Meta's services, such as Facebook and Instagram, and the app includes the Meta (Facebook) SDK to measure those ads. **It is off by default** and starts only if you turn on **Share app activity with Meta** in the app's Settings. On iPhone and iPad, you must also allow tracking when iOS asks. If you do not, nothing is shared with Meta.",
             "While it is on, Meta may collect:",
             [
               "**App events:** that the app was installed and opened, how sessions start and end, and that you created your first alarm.",
-              "**Advertising ID:** the Android advertising ID, or the iOS advertising identifier (IDFA) if you also allow tracking when iOS asks.",
+              "**Advertising ID:** the Android advertising ID, or the iOS advertising identifier (IDFA).",
               "**Device information:** such as model, operating system version, language, time zone, app version and an identifier the SDK creates for this installation.",
               "**IP address.**",
             ],
@@ -138,7 +138,7 @@ export const en: Content = {
             [
               "**In Alarmiq, on Android and iOS:** open Settings, find Privacy, and turn off **Share app activity with Meta**. This withdraws your consent and stops further sharing.",
               "**Android:** you can also delete your advertising ID in the phone's settings, usually under Privacy, then Ads.",
-              "**iOS:** go to Settings, Privacy & Security, Tracking, and turn off Alarmiq.",
+              "**iOS:** go to Settings, Privacy & Security, Tracking, and turn off Alarmiq. This also stops all sharing with Meta.",
             ],
             "You can manage how Meta uses information from other apps in [Meta Accounts Center](https://accountscenter.facebook.com/).",
           ],

@@ -75,7 +75,7 @@ export const fr: Content = {
     privacy: {
       title: "Politique de confidentialité",
       description: "Ce qu’Alarmiq enregistre sur votre téléphone, ce qu’il envoie, à qui, et comment refuser.",
-      updated: "28 décembre 2026",
+      updated: "29 décembre 2026",
       sections: [
         {
           id: "introduction",
@@ -119,11 +119,11 @@ export const fr: Content = {
           id: "meta",
           title: "SDK Meta et publicité",
           blocks: [
-            "Alarmiq n’affiche pas de publicité. Nous faisons la promotion d’Alarmiq sur les services de Meta, comme Facebook et Instagram, et l’app contient le SDK Meta (Facebook) pour mesurer ces publicités. **Il est désactivé par défaut** et ne démarre que si vous activez **Partager l’activité de l’app avec Meta** dans les paramètres de l’app.",
+            "Alarmiq n’affiche pas de publicité. Nous faisons la promotion d’Alarmiq sur les services de Meta, comme Facebook et Instagram, et l’app contient le SDK Meta (Facebook) pour mesurer ces publicités. **Il est désactivé par défaut** et ne démarre que si vous activez **Partager l’activité de l’app avec Meta** dans les paramètres de l’app. Sur iPhone et iPad, vous devez aussi autoriser le suivi quand iOS vous le demande. Sinon, rien n’est partagé avec Meta.",
             "Lorsqu’il est actif, Meta peut collecter :",
             [
               "**Événements de l’app :** l’installation et l’ouverture de l’app, le début et la fin des sessions, et le fait que vous avez créé votre première alarme.",
-              "**Identifiant publicitaire :** celui d’Android, ou celui d’iOS (IDFA) si vous autorisez aussi le suivi quand iOS vous le demande.",
+              "**Identifiant publicitaire :** celui d’Android, ou celui d’iOS (IDFA).",
               "**Informations sur l’appareil :** par exemple le modèle, la version du système, la langue, le fuseau horaire, la version de l’app et un identifiant créé par le SDK pour cette installation.",
               "**Adresse IP.**",
             ],
@@ -138,7 +138,7 @@ export const fr: Content = {
             [
               "**Dans Alarmiq, sur Android et iOS :** ouvrez Paramètres, puis Confidentialité, et désactivez **Partager l’activité de l’app avec Meta**. Vous retirez ainsi votre consentement et le partage s’arrête.",
               "**Android :** vous pouvez aussi supprimer votre identifiant publicitaire dans les paramètres du téléphone, généralement sous Confidentialité, puis Annonces.",
-              "**iOS :** ouvrez Réglages, Confidentialité et sécurité, Suivi, et désactivez Alarmiq.",
+              "**iOS :** ouvrez Réglages, Confidentialité et sécurité, Suivi, et désactivez Alarmiq. Cela arrête aussi tout partage avec Meta.",
             ],
             "Vous pouvez gérer l’utilisation par Meta des informations d’autres apps dans l’[Espace Comptes de Meta](https://accountscenter.facebook.com/).",
           ],
